@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בינגו לביבות – בינגו פרצופים משפחתי</title>
+<style>
+:root{--blue:#1d3b7a;--blue2:#2b56a8;--gold:#e8b23a;--gold2:#f6d27a;--cream:#fff8e8;--brown:#9a5a1c;--ink:#1f2433}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;background:var(--cream);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:26px 20px 40px;text-align:center}
+header h1{margin:0;font-size:2.4rem;display:flex;align-items:center;justify-content:center;gap:14px}
+header h1 span{color:var(--gold2)}
+header p{margin:8px 0 0;opacity:.9;font-size:1.05rem}
+main{max-width:1100px;margin:-20px auto 40px;padding:0 16px}
+.panel{background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(29,59,122,.12);padding:20px 22px;margin-bottom:18px}
+.panel h2{margin:0 0 4px;font-size:1.25rem;color:var(--blue);display:flex;align-items:center;gap:10px}
+.step{background:var(--gold);color:var(--blue);width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;flex:none}
+.hint{color:#667;font-size:.92rem;margin:4px 0 14px}
+.drop{border:2.5px dashed var(--gold);border-radius:14px;padding:26px;text-align:center;cursor:pointer;background:#fffdf6;transition:.2s}
+.drop:hover,.drop.over{background:#fff3d1;border-color:var(--brown)}
+.drop b{color:var(--blue);font-size:1.1rem}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px}
+.ph{border:1px solid #e6e0cf;border-radius:12px;padding:6px;background:#fff;position:relative}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.ph input{width:100%;margin-top:6px;border:1px solid #ddd;border-radius:6px;padding:5px;font:inherit;font-size:.9rem;text-align:center}
+.ph .del{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:15px;line-height:1}
+.status{margin-top:12px;font-weight:600;color:var(--blue)}
+.status.bad{color:#b4441c}
+.row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:.92rem;font-weight:600;color:#445}
+label.f input,label.f select{font:inherit;padding:7px 9px;border:1px solid #cfd6e6;border-radius:8px;min-width:120px}
+label.f.wide input{min-width:260px}
+label.c{display:flex;align-items:center;gap:7px;font-size:.95rem;cursor:pointer;padding-bottom:8px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button.b{font:inherit;font-weight:700;border:none;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--blue);color:#fff}
+button.b.gold{background:var(--gold);color:var(--blue)}
+button.b.ghost{background:#eef2fa;color:var(--blue)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.msg{margin-top:10px;font-size:.92rem;color:var(--brown);min-height:1.2em}
+.scroller{overflow-x:auto;padding:6px 0}
+#cardsOut{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+.empty{color:#889;text-align:center;padding:30px}
+.cwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cwrap button{font:inherit;font-size:.9rem;font-weight:700;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;background:#eef2fa;color:var(--blue)}
+
+/* כרטיס בינגו */
+.card{background:#fff;border:2.2mm solid var(--blue);border-radius:6mm;padding:3mm 5mm 2.5mm;display:flex;flex-direction:column;align-items:center;position:relative}
+.card .num{position:absolute;top:2.5mm;left:5mm;font-size:3mm;color:#8a90a2}
+.card .ttl{font-weight:800;color:var(--blue);display:flex;align-items:center;gap:3mm;line-height:1.1}
+.card .sub{color:var(--brown);font-weight:600;margin-top:.5mm}
+.card .grid{display:grid;gap:.8mm;background:var(--gold);border:1mm solid var(--gold);border-radius:2mm;overflow:hidden;margin-top:2mm}
+.cell{position:relative;background:#fff;overflow:hidden}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell .nm{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.9);text-align:center;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--blue);padding:.3mm 0}
+.cell.free{background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--brown);font-weight:800;line-height:1.1}
+.card .foot{color:var(--brown);font-weight:600;margin-top:2mm;font-size:3.6mm}
+
+/* דף הכרזה */
+#callerOut{display:none}
+.callgrid{display:grid;grid-template-columns:repeat(4,44mm);gap:3mm;justify-content:center}
+.cc{border:.4mm dashed #999;padding:2mm;text-align:center;break-inside:avoid}
+.cc img{width:40mm;height:40mm;object-fit:cover;border-radius:2mm;display:block}
+.cc div{font-weight:700;margin-top:1mm;font-size:4.5mm;color:var(--blue)}
+.callhead{text-align:center;color:var(--blue);font-size:7mm;font-weight:800;margin-bottom:4mm}
+
+/* מצב מכריז */
+#caller{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2b56a8,#12275a);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:20px;text-align:center}
+#caller.on{display:flex}
+#cStage{display:flex;flex-direction:column;align-items:center}
+#cImg{width:min(52vh,80vw);height:min(52vh,80vw);border-radius:26px;object-fit:cover;border:8px solid var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.4);background:#fff}
+#cName{font-size:clamp(2rem,6vw,4rem);font-weight:800;margin:14px 0 2px;color:var(--gold2)}
+#cCount{opacity:.85}
+#cHist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:90vw;margin-top:16px}
+#cHist img{width:46px;height:46px;border-radius:8px;object-fit:cover;border:2px solid rgba(255,255,255,.5)}
+#caller .btns{justify-content:center}
+.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+.closeX{position:absolute;top:14px;left:18px;background:none;border:none;color:#fff;font-size:2rem;cursor:pointer;opacity:.8}
+
+@page{size:A4 portrait;margin:8mm}
+@media print{
+  body{background:#fff}
+  header,.noprint,#caller{display:none!important}
+  main{margin:0;padding:0;max-width:none}
+  .panel.out{box-shadow:none;padding:0;margin:0}
+  .scroller{overflow:visible;padding:0}
+  #cardsOut{display:none!important}
+  #callerOut{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span id="hLatke"></span>בינגו <span>לביבות</span><span id="hLatke2"></span></h1>
+  <p>בינגו פרצופים משפחתי – מעלים תמונות, מורידים כרטיסים, ומי שמשלים שורה צועק "לביבה!"</p>
+</header>
+
+<main>
+  <section class="panel noprint">
+    <h2><span class="step">1</span>תמונות בני המשפחה</h2>
+    <p class="hint">בחרו תמונות (אפשר כמה ביחד) וכתבו שם מתחת לכל אחת. התמונות נשארות במחשב שלכם בלבד.</p>
+    <div class="drop" id="drop">
+      <b>לחצו כאן לבחירת תמונות</b><br>או גררו תמונות לתוך המסגרת
+      <input type="file" id="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="photos" id="photos"></div>
+    <div class="status" id="status"></div>
+    <div class="msg" id="saveNote"></div>
+  </section>
+
+  <section class="panel noprint">
+    <h2><span class="step">2</span>הגדרות הכרטיסים</h2>
+    <p class="hint">כל שינוי כאן מעדכן את הכרטיסים מיד.</p>
+    <div class="row">
+      <label class="f">כותרת
+        <input id="title" maxlength="30">
+      </label>
+      <label class="f wide">שורת הקדשה (לא חובה)
+        <input id="sub" maxlength="50" placeholder="למשל: משפחת כהן · חנוכה תשפ״ז">
+      </label>
+      <label class="f">גודל לוח
+        <select id="size">
+          <option value="3">3 × 3</option>
+          <option value="4">4 × 4</option>
+          <option value="5">5 × 5</option>
+        </select>
+      </label>
+      <label class="f">מספר כרטיסים
+        <input id="count" type="number" min="1" max="40">
+      </label>
+      <label class="c"><input type="checkbox" id="free"> משבצת "לביבה" חינם באמצע</label>
+      <label class="c"><input type="checkbox" id="names"> שמות מתחת לתמונות</label>
+    </div>
+    <div class="btns">
+      <button class="b gold" id="btnPrint">⬇️ הורדת כל הכרטיסים למחשב</button>
+      <button class="b ghost" id="btnShuffle">🔀 ערבוב מחדש</button>
+      <button class="b" id="btnCaller">📣 מצב מכריז (על המסך)</button>
+      <button class="b ghost" id="btnPrintCall">🖨️ הדפסת כרטיסי הכרזה</button>
+      <button class="b ghost" id="btnClear">🗑️ התחלה מחדש</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section class="panel out">
+    <h2 class="noprint"><span class="step">3</span>תצוגה מקדימה</h2>
+    <p class="hint noprint">כך ייראו הכרטיסים. "הורדת כל הכרטיסים" שומרת קובץ ZIP ובו כל כרטיס כתמונה נפרדת באיכות גבוהה. אפשר גם להוריד כרטיס בודד מהכפתור שמתחתיו.</p>
+    <div class="scroller">
+      <div id="cardsOut"><div class="empty">הכרטיסים יופיעו כאן אחרי שתעלו מספיק תמונות</div></div>
+      <div id="callerOut"></div>
+    </div>
+  </section>
+</main>
+
+<div id="caller">
+  <button class="closeX" id="cClose" title="סגירה">✕</button>
+  <div id="cStage"></div>
+  <div id="cCount"></div>
+  <div class="btns">
+    <button class="b gold" id="cNext">הבא ◀</button>
+    <button class="b ghost" id="cRestart">משחק חדש</button>
+  </div>
+  <div id="cHist"></div>
+  <p style="opacity:.6;font-size:.85rem;margin-top:14px">טיפ: אפשר ללחוץ על מקש הרווח כדי להכריז את הבא</p>
+</div>
+
+<script>
+const LATKE = w => `<svg viewBox="0 0 100 64" width="${w}" height="${w*0.64}" aria-hidden="true" style="display:block"><ellipse cx="50" cy="38" rx="46" ry="22" fill="#a85a18"/><ellipse cx="50" cy="32" rx="46" ry="22" fill="#e09a3c"/><ellipse cx="50" cy="30" rx="37" ry="15" fill="#eeb257"/><path d="M22 30q6-6 12 0M40 23q6-5 12 0M58 32q6-6 12 0M33 38q5-4 10 0M63 22q5-4 10 0" stroke="#b8661f" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
+const LATKE_MM = mm => LATKE(1).replace('width="1" height="0.64"', `style="width:${mm}mm;height:${mm*0.64}mm;display:block"`);
+
+const S = {photos:[], settings:{title:'בינגו לביבות', sub:'', size:3, free:true, count:10, names:true, perPage:2}};
+let cards = [];
+let deck = [], called = [];
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2,10);
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const byId = () => Object.fromEntries(S.photos.map(p=>[p.id,p]));
+
+function save(){
+  try { localStorage.setItem('latkeBingo', JSON.stringify({photos:S.photos, settings:S.settings, cards})); $('saveNote').textContent=''; }
+  catch(e){ $('saveNote').textContent = 'שימו לב: הדפדפן לא יכול לשמור את כל התמונות לפעם הבאה. הכלי ממשיך לעבוד כרגיל עכשיו.'; }
+}
+function load(){
+  try {
+    const d = JSON.parse(localStorage.getItem('latkeBingo') || 'null');
+    if (d && Array.isArray(d.photos)) { S.photos = d.photos; Object.assign(S.settings, d.settings||{}); cards = Array.isArray(d.cards)?d.cards:[]; }
+  } catch(e){}
+}
+
+function processFile(file){
+  return new Promise(res=>{
+    if (!file.type.startsWith('image/')) return res(null);
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width-side)/2, sy = (img.height-side)*0.3;
+        const c = document.createElement('canvas'); c.width = c.height = 400;
+        c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, 400, 400);
+        res({id:uid(), src:c.toDataURL('image/jpeg',0.82), name:file.name.replace(/\.[^.]+$/,'').replace(/[_\-]+/g,' ').trim().slice(0,20)});
+      };
+      img.onerror = () => res(null);
+      img.src = r.result;
+    };
+    r.onerror = () => res(null);
+    r.readAsDataURL(file);
+  });
+}
+
+async function addFiles(files){
+  let bad = 0;
+  $('msg').textContent = 'מעבד תמונות...';
+  for (const f of files){ const p = await processFile(f); if (p) S.photos.push(p); else bad++; }
+  $('msg').textContent = bad ? `${bad} קבצים לא נפתחו (אולי פורמט HEIC מאייפון – נסו לשמור אותם כ-JPG).` : '';
+  renderPhotos(); regenerate();
+}
+
+function needed(){ const n=S.settings.size; return n*n - (freeOn()?1:0); }
+function freeOn(){ return S.settings.free && S.settings.size%2===1; }
+
+function renderPhotos(){
+  const box = $('photos'); box.innerHTML='';
+  S.photos.forEach(p=>{
+    const d = document.createElement('div'); d.className='ph';
+    const im = document.createElement('img'); im.src=p.src; im.alt='';
+    const inp = document.createElement('input'); inp.value=p.name; inp.placeholder='שם';
+    inp.addEventListener('input',()=>{ p.name=inp.value; renderCards(); });
+    inp.addEventListener('change',save);
+    const del = document.createElement('button'); del.className='del'; del.textContent='✕'; del.title='הסרה';
+    del.onclick = ()=>{ S.photos = S.photos.filter(x=>x.id!==p.id); renderPhotos(); regenerate(); };
+    d.append(im,inp,del); box.append(d);
+  });
+  updateStatus();
+}
+
+function updateStatus(){
+  const have=S.photos.length, need=needed(), st=$('status');
+  $('free').disabled = S.settings.size%2===0;
+  if (!have){ st.textContent=''; }
+  else if (have<need){ st.className='status bad'; st.textContent=`יש ${have} תמונות. ללוח ${S.settings.size}×${S.settings.size} צריך לפחות ${need} – הוסיפו עוד ${need-have}, או בחרו לוח קטן יותר.`; }
+  else { st.className='status'; st.textContent=`יש ${have} תמונות ✓ – מספיק ללוח ${S.settings.size}×${S.settings.size}.`; }
+  const ok = have>=need;
+  ['btnPrint','btnShuffle'].forEach(id=>$(id).disabled=!ok);
+  $('btnCaller').disabled = $('btnPrintCall').disabled = !have;
+}
+
+function regenerate(){
+  updateStatus();
+  const need=needed();
+  cards=[];
+  if (S.photos.length>=need){
+    const seen=new Set(), ids=S.photos.map(p=>p.id);
+    for (let i=0;i<S.settings.count;i++){
+      let pick, t=0;
+      do { pick=shuffle(ids).slice(0,need); } while (seen.has(pick.join()) && ++t<60);
+      seen.add(pick.join()); cards.push(pick);
+    }
+  }
+  renderCards(); save();
+}
+
+function renderCards(){
+  const out=$('cardsOut'); out.innerHTML='';
+  const map=byId();
+  // כרטיס שתמונה שלו נמחקה – צריך ערבוב מחדש
+  if (cards.some(c=>c.some(id=>!map[id])) || (cards[0] && cards[0].length!==needed())) { cards=[]; }
+  if (!cards.length){ out.innerHTML='<div class="empty">הכרטיסים יופיעו כאן אחרי שתעלו מספיק תמונות</div>'; return; }
+  const n=S.settings.size, two=true, pi=0;
+  const gap=.8, gridMM = 80, cell=(gridMM-gap*(n-1))/n;
+  const nameFS=Math.min(5, cell*.14), titleFS=7, center=Math.floor(n*n/2);
+  {
+    const page=out;
+    cards.forEach((pick,k)=>{
+      const card=document.createElement('div'); card.className='card'; card.style.width=(gridMM+12)+'mm';
+      const num=document.createElement('div'); num.className='num'; num.textContent='כרטיס '+(pi+k+1);
+      const ttl=document.createElement('div'); ttl.className='ttl'; ttl.style.fontSize=titleFS+'mm';
+      const tt=document.createElement('span'); tt.textContent=S.settings.title||'בינגו לביבות';
+      ttl.innerHTML=LATKE_MM(titleFS*1.3); ttl.append(tt); ttl.insertAdjacentHTML('beforeend',LATKE_MM(titleFS*1.3));
+      card.append(num,ttl);
+      if (S.settings.sub){ const s=document.createElement('div'); s.className='sub'; s.style.fontSize=(two?4:5)+'mm'; s.textContent=S.settings.sub; card.append(s); }
+      const grid=document.createElement('div'); grid.className='grid';
+      grid.style.gridTemplateColumns=`repeat(${n},${cell}mm)`; grid.style.gridAutoRows=cell+'mm';
+      let j=0;
+      for (let i=0;i<n*n;i++){
+        const c=document.createElement('div'); c.className='cell';
+        if (freeOn() && i===center){
+          c.classList.add('free'); c.style.fontSize=Math.min(6,cell*.16)+'mm';
+          c.innerHTML=LATKE_MM(cell*.62); const t=document.createElement('div'); t.textContent='לביבה!'; c.append(t);
+        } else {
+          const p=map[pick[j++]]; const im=document.createElement('img'); im.src=p.src; im.alt=''; c.append(im);
+          if (S.settings.names && p.name){ const nm=document.createElement('div'); nm.className='nm'; nm.style.fontSize=nameFS+'mm'; nm.textContent=p.name; c.append(nm); }
+        }
+        grid.append(c);
+      }
+      const foot=document.createElement('div'); foot.className='foot'; foot.textContent='השלמתם שורה, טור או אלכסון? צעקו: "לביבה!"';
+      card.append(grid,foot);
+      const wrap=document.createElement('div'); wrap.className='cwrap';
+      const dl=document.createElement('button'); dl.textContent='⬇️ הורדת כרטיס '+(k+1);
+      dl.onclick=async()=>{ const c=await drawCard(pick,k+1); c.toBlob(b=>downloadBlob(b,`כרטיס-בינגו-${k+1}.png`),'image/png'); };
+      wrap.append(card,dl); page.append(wrap);
+    });
+  }
+}
+
+/* ציור כרטיס כתמונה */
+const imgCache={};
+function loadImg(src){ return imgCache[src] || (imgCache[src]=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;})); }
+const latkeSrc='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(LATKE(200).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function fitText(ctx,t,max){ if(ctx.measureText(t).width<=max) return t; while(t.length>1 && ctx.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…'; }
+async function drawCard(pick, num){
+  const map=byId(), n=S.settings.size, F='"Segoe UI",Arial,sans-serif';
+  const latke=await loadImg(latkeSrc);
+  const W=1200, pad=70, gridPx=W-2*pad-20, gap=8, cell=(gridPx-gap*(n-1))/n;
+  const sub=(S.settings.sub||'').trim();
+  const titleY=pad+105, gridTop=(sub? titleY+95 : titleY+50)+10, gridX=pad+10;
+  const footY=gridTop+gridPx+10+75, H=footY+65;
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d'); x.direction='rtl';
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+  x.lineWidth=22; x.strokeStyle='#1d3b7a'; rrect(x,16,16,W-32,H-32,60); x.stroke();
+  x.fillStyle='#8a90a2'; x.font=`26px ${F}`; x.textAlign='left'; x.fillText('כרטיס '+num, 55, 70);
+  x.textAlign='center'; x.fillStyle='#1d3b7a'; x.font=`800 80px ${F}`;
+  const title=S.settings.title||'בינגו לביבות'; x.fillText(title, W/2, titleY);
+  const tw=x.measureText(title).width, lw=110, lh=70;
+  x.drawImage(latke, W/2-tw/2-25-lw, titleY-58, lw, lh); x.drawImage(latke, W/2+tw/2+25, titleY-58, lw, lh);
+  if (sub){ x.fillStyle='#9a5a1c'; x.font=`600 40px ${F}`; x.fillText(fitText(x,sub,W-200), W/2, titleY+62); }
+  x.fillStyle='#e8b23a'; rrect(x,gridX-10,gridTop-10,gridPx+20,gridPx+20,18); x.fill();
+  const center=Math.floor(n*n/2); let j=0;
+  for (let i=0;i<n*n;i++){
+    const r=Math.floor(i/n), col=i%n;
+    const cx=gridX+gridPx-(col+1)*cell-col*gap, cy=gridTop+r*(cell+gap);
+    if (freeOn() && i===center){
+      x.fillStyle='#fff8e8'; x.fillRect(cx,cy,cell,cell);
+      const w=cell*.62; x.drawImage(latke, cx+(cell-w)/2, cy+cell*.18, w, w*.64);
+      x.fillStyle='#9a5a1c'; x.font=`800 ${cell*.15}px ${F}`; x.fillText('לביבה!', cx+cell/2, cy+cell*.82);
+    } else {
+      const p=map[pick[j++]]; const im=await loadImg(p.src);
+      x.drawImage(im,cx,cy,cell,cell);
+      if (S.settings.names && p.name){
+        const bh=cell*.17; x.fillStyle='rgba(255,255,255,.9)'; x.fillRect(cx,cy+cell-bh,cell,bh);
+        x.fillStyle='#1d3b7a'; x.font=`700 ${bh*.66}px ${F}`; x.fillText(fitText(x,p.name,cell-16), cx+cell/2, cy+cell-bh*.27);
+      }
+    }
+  }
+  x.fillStyle='#9a5a1c'; x.font=`600 38px ${F}`; x.fillText('השלמתם שורה, טור או אלכסון? צעקו: "לביבה!"', W/2, footY);
+  return c;
+}
+
+/* קובץ ZIP פשוט (ללא דחיסה) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(files){
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  const d=new Date(), tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for (const f of files){
+    const nm=enc.encode(f.name), crc=crc32(f.data), sz=f.data.length;
+    const l=new DataView(new ArrayBuffer(30));
+    l.setUint32(0,0x04034b50,true); l.setUint16(4,20,true); l.setUint16(6,0x0800,true); l.setUint16(10,tm,true); l.setUint16(12,dt,true);
+    l.setUint32(14,crc,true); l.setUint32(18,sz,true); l.setUint32(22,sz,true); l.setUint16(26,nm.length,true);
+    parts.push(l.buffer,nm,f.data);
+    const h=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x02014b50,true); h.setUint16(4,20,true); h.setUint16(6,20,true); h.setUint16(8,0x0800,true); h.setUint16(12,tm,true); h.setUint16(14,dt,true);
+    h.setUint32(16,crc,true); h.setUint32(20,sz,true); h.setUint32(24,sz,true); h.setUint16(28,nm.length,true); h.setUint32(42,off,true);
+    cen.push(h.buffer,nm);
+    off+=30+nm.length+sz;
+  }
+  const cs=cen.reduce((a,b)=>a+b.byteLength,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cs,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'});
+}
+function downloadBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+
+async function downloadAll(){
+  if (!cards.length) return;
+  const btn=$('btnPrint'); btn.disabled=true;
+  try{
+    const files=[];
+    for (let i=0;i<cards.length;i++){
+      $('msg').textContent=`מכין כרטיס ${i+1} מתוך ${cards.length}...`;
+      const c=await drawCard(cards[i],i+1);
+      const b=await new Promise(r=>c.toBlob(r,'image/png'));
+      files.push({name:`card-${String(i+1).padStart(2,'0')}.png`, data:new Uint8Array(await b.arrayBuffer())});
+    }
+    downloadBlob(makeZip(files),'בינגו-לביבות-כרטיסים.zip');
+    $('msg').textContent=`✓ ${cards.length} כרטיסים ירדו למחשב (בתיקיית ההורדות).`;
+  } catch(e){ $('msg').textContent='משהו השתבש בהכנת הקבצים. נסו שוב.'; }
+  btn.disabled=false;
+}
+
+function renderCallerSheet(){
+  const o=$('callerOut'); o.innerHTML='';
+  const h=document.createElement('div'); h.className='callhead'; h.textContent='כרטיסי הכרזה – גוזרים, מערבבים ושולפים אחד אחד'; o.append(h);
+  const g=document.createElement('div'); g.className='callgrid';
+  S.photos.forEach(p=>{ const d=document.createElement('div'); d.className='cc'; const im=document.createElement('img'); im.src=p.src; const t=document.createElement('div'); t.textContent=p.name||' '; d.append(im,t); g.append(d); });
+  o.append(g);
+}
+
+/* מצב מכריז */
+function openCaller(){ $('caller').classList.add('on'); startGame(); }
+function startGame(){
+  deck=shuffle(S.photos.map(p=>p.id)); called=[];
+  $('cStage').innerHTML=LATKE(220)+'<div id="cName">מוכנים?</div>';
+  $('cCount').textContent='לחצו "הבא" כדי להכריז את הראשון';
+  $('cHist').innerHTML=''; $('cNext').disabled=false;
+}
+function nextCall(){
+  const map=byId();
+  if (!deck.length){ $('cStage').innerHTML='<div id="cName">כל השמות הוכרזו! 🎉</div>'; $('cNext').disabled=true; return; }
+  const id=deck.pop(); called.push(id); const p=map[id];
+  const st=$('cStage'); st.innerHTML='';
+  const im=document.createElement('img'); im.id='cImg'; im.src=p.src; im.className='pop';
+  const nm=document.createElement('div'); nm.id='cName'; nm.textContent=p.name||'?';
+  st.append(im,nm);
+  $('cCount').textContent=`הוכרזו ${called.length} מתוך ${S.photos.length}`;
+  const h=$('cHist'); h.innerHTML='';
+  called.slice(0,-1).forEach(cid=>{ const t=document.createElement('img'); t.src=map[cid].src; t.title=map[cid].name; h.append(t); });
+}
+
+/* חיבורים */
+const s=S.settings;
+function bindSettings(){
+  $('title').value=s.title; $('sub').value=s.sub; $('size').value=s.size; $('count').value=s.count;
+  $('free').checked=s.free; $('names').checked=s.names;
+  $('title').oninput=e=>{s.title=e.target.value; renderCards(); save();};
+  $('sub').oninput=e=>{s.sub=e.target.value; renderCards(); save();};
+  $('names').onchange=e=>{s.names=e.target.checked; renderCards(); save();};
+  $('size').onchange=e=>{s.size=+e.target.value; regenerate();};
+  $('free').onchange=e=>{s.free=e.target.checked; regenerate();};
+  $('count').onchange=e=>{let v=Math.max(1,Math.min(40,parseInt(e.target.value)||1)); e.target.value=v; s.count=v; regenerate();};
+}
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>{ addFiles([...e.target.files]); e.target.value=''; };
+['dragenter','dragover'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over');}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over');}));
+$('drop').addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+$('btnShuffle').onclick=regenerate;
+$('btnPrint').onclick=downloadAll;
+$('btnPrintCall').onclick=()=>{ renderCallerSheet(); window.print(); };
+$('btnCaller').onclick=openCaller;
+$('btnClear').onclick=()=>{ if(confirm('למחוק את כל התמונות ולהתחיל מחדש?')){ S.photos=[]; cards=[]; renderPhotos(); renderCards(); save(); } };
+$('cNext').onclick=nextCall; $('cRestart').onclick=startGame; $('cClose').onclick=()=>$('caller').classList.remove('on');
+document.addEventListener('keydown',e=>{
+  if (!$('caller').classList.contains('on')) return;
+  if (e.key===' '||e.key==='Enter'||e.key==='ArrowLeft'){ e.preventDefault(); if(!$('cNext').disabled) nextCall(); }
+  if (e.key==='Escape') $('caller').classList.remove('on');
+});
+
+$('hLatke').innerHTML=LATKE(54); $('hLatke2').innerHTML=LATKE(54);
+load(); bindSettings(); renderPhotos(); renderCards();
+</script>
+</body>
+</html>
